@@ -1,0 +1,8 @@
+{
+  "name": "CakeTown",
+  "description": "An elegant, interactive website for CakeTown Bakery, featuring a gorgeous menu, a vibrant photo gallery, and an intuitive admin panel to update menu items and prices.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

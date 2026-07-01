@@ -1,0 +1,93 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A menu item offered by the bakery",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "image": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "isPopular": { "type": "boolean" }
+      },
+      "required": ["id", "name", "description", "price", "category", "image", "isAvailable"]
+    },
+    "CelebrationPhoto": {
+      "title": "CelebrationPhoto",
+      "description": "A photo of a past celebration order",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string" },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "date": { "type": "string" },
+        "isUserAdded": { "type": "boolean" }
+      },
+      "required": ["id", "url", "title", "caption", "date"]
+    },
+    "BakeryPhoto": {
+      "title": "BakeryPhoto",
+      "description": "A photo in the gallery showcasing the bakery items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string" },
+        "caption": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "url", "caption", "category"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "An active promotion or discount offer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "discount": { "type": "string" },
+        "category": { "type": "string", "enum": ["student", "combo", "celebration", "other"] },
+        "image": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "popupOnVisit": { "type": "boolean" }
+      },
+      "required": ["id", "title", "description", "discount", "category", "isAvailable"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "A menu or gallery category",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" }
+      },
+      "required": ["name"]
+    }
+  },
+  "firestore": {
+    "menu_items/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Menu items collection"
+    },
+    "celebration_photos/{photoId}": {
+      "schema": "CelebrationPhoto",
+      "description": "Celebration photos collection"
+    },
+    "photos/{photoId}": {
+      "schema": "BakeryPhoto",
+      "description": "Gallery photos collection"
+    },
+    "offers/{offerId}": {
+      "schema": "Offer",
+      "description": "Offers collection"
+    },
+    "categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Categories collection"
+    }
+  }
+}

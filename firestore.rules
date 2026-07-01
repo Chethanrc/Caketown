@@ -1,0 +1,141 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- REUSABLE SECURITY PRIMITIVES ---
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+
+    function isValidMenuItem(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 1000 &&
+             data.description is string && data.description.size() <= 10000 &&
+             data.price is number && data.price >= 0 &&
+             data.category is string && data.category.size() <= 200 &&
+             data.image is string &&
+             data.isAvailable is bool &&
+             (!data.keys().hasAll(['isPopular']) || data.isPopular is bool);
+    }
+
+    function isValidCelebrationPhoto(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.url is string &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 1000 &&
+             data.caption is string && data.caption.size() <= 10000 &&
+             data.date is string && data.date.size() <= 200 &&
+             (!data.keys().hasAll(['isUserAdded']) || data.isUserAdded is bool);
+    }
+
+    function isValidBakeryPhoto(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.url is string &&
+             data.caption is string && data.caption.size() <= 10000 &&
+             data.category is string && data.category.size() <= 200;
+    }
+
+    function isValidOffer(data) {
+      return data.id is string && data.id.size() <= 128 &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 1000 &&
+             data.description is string && data.description.size() <= 10000 &&
+             data.discount is string && data.discount.size() <= 500 &&
+             data.category is string && (data.category == 'student' || data.category == 'combo' || data.category == 'celebration' || data.category == 'other') &&
+             data.isAvailable is bool &&
+             (!data.keys().hasAll(['image']) || data.image is string) &&
+             (!data.keys().hasAll(['popupOnVisit']) || data.popupOnVisit is bool || data.popupOnVisit is string);
+    }
+
+    function isValidCategory(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100;
+    }
+
+    // --- COLLECTION RULES ---
+
+    // Menu Items
+    match /menu_items/{itemId} {
+      allow read: if true;
+      allow create: if isValidId(itemId) && 
+                    itemId == incoming().id &&
+                    isValidMenuItem(incoming()) &&
+                    incoming().keys().hasAll(['id', 'name', 'description', 'price', 'category', 'image', 'isAvailable']) &&
+                    (incoming().keys().size() == 7 || (incoming().keys().size() == 8 && incoming().keys().hasAll(['isPopular'])));
+      allow update: if isValidId(itemId) && 
+                    itemId == incoming().id &&
+                    incoming().id == existing().id &&
+                    isValidMenuItem(incoming());
+      allow delete: if isValidId(itemId);
+    }
+
+    // Celebration Photos
+    match /celebration_photos/{photoId} {
+      allow read: if true;
+      allow create: if isValidId(photoId) && 
+                    photoId == incoming().id &&
+                    isValidCelebrationPhoto(incoming()) &&
+                    incoming().keys().hasAll(['id', 'url', 'title', 'caption', 'date']) &&
+                    (incoming().keys().size() == 5 || (incoming().keys().size() == 6 && incoming().keys().hasAll(['isUserAdded'])));
+      allow update: if isValidId(photoId) && 
+                    photoId == incoming().id &&
+                    incoming().id == existing().id &&
+                    isValidCelebrationPhoto(incoming());
+      allow delete: if isValidId(photoId);
+    }
+
+    // Gallery Photos
+    match /photos/{photoId} {
+      allow read: if true;
+      allow create: if isValidId(photoId) && 
+                    photoId == incoming().id &&
+                    isValidBakeryPhoto(incoming()) &&
+                    incoming().keys().hasAll(['id', 'url', 'caption', 'category']) &&
+                    incoming().keys().size() == 4;
+      allow update: if isValidId(photoId) && 
+                    photoId == incoming().id &&
+                    incoming().id == existing().id &&
+                    isValidBakeryPhoto(incoming());
+      allow delete: if isValidId(photoId);
+    }
+
+    // Offers
+    match /offers/{offerId} {
+      allow read: if true;
+      allow create: if isValidId(offerId) && 
+                    offerId == incoming().id &&
+                    isValidOffer(incoming()) &&
+                    incoming().keys().hasAll(['id', 'title', 'description', 'discount', 'category', 'isAvailable']);
+      allow update: if isValidId(offerId) && 
+                    offerId == incoming().id &&
+                    incoming().id == existing().id &&
+                    isValidOffer(incoming());
+      allow delete: if isValidId(offerId);
+    }
+
+    // Categories
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create: if isValidId(categoryId) && 
+                    isValidCategory(incoming()) &&
+                    incoming().keys().hasAll(['name']) &&
+                    incoming().keys().size() == 1;
+      allow update: if isValidId(categoryId) && 
+                    isValidCategory(incoming());
+      allow delete: if isValidId(categoryId);
+    }
+  }
+}
